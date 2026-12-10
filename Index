@@ -626,8 +626,8 @@
    Utiliza la clave publishable, nunca la secret.
 ===================================================== */
 
-const SUPABASE_URL = "https://nljcighxvrwdjetncgsg.supabase.co/rest/v1/";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LpdVJw_WDlzeEidmWtdJOw_MrHbCh9m";
+const SUPABASE_URL = https://nljcighxvrwdjetncgsg.supabase.co/rest/v1/;
+const SUPABASE_PUBLISHABLE_KEY = sb_publishable_LpdVJw_WDlzeEidmWtdJOw_MrHbCh9m;
 
 let supabaseClient = null;
 
