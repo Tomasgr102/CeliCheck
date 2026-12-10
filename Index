@@ -2,1339 +2,1281 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#2767AD">
-  <meta name="description" content="CeliCheck. Tu compañero en una vida sin gluten.">
-  <title>CeliCheck — Tu compañero sin gluten</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2767AD">
+<title>CeliCheck — Tu compañero sin gluten</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    :root {
-      --blue: #2767AD;
-      --light-blue: #75B5E8;
-      --ice: #EAF3FC;
-      --dark: #26384C;
-      --green: #238653;
-      --red: #C74343;
-      --amber: #B77A16;
-      --gray: #697586;
-      --white: #FFFFFF;
-      --bg: #F5F8FC;
-      --border: #DFE7F0;
-      --shadow: 0 5px 20px rgba(38,56,76,.07);
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      color: var(--dark);
-      background: var(--bg);
-    }
-
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-
-    header {
-      background: white;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 5%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--blue);
-      font-size: 25px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .brand-icon {
-      background: var(--blue);
-      color: white;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-size: 23px;
-    }
-
-    .header-button, .primary-button {
-      border: 0;
-      background: var(--blue);
-      color: white;
-      border-radius: 10px;
-      padding: 11px 17px;
-      font-weight: bold;
-    }
-
-    .secondary-button {
-      border: 1px solid var(--blue);
-      background: white;
-      color: var(--blue);
-      border-radius: 10px;
-      padding: 10px 15px;
-      font-weight: bold;
-    }
-
-    .danger-button {
-      border: 0;
-      background: #FCEAEA;
-      color: var(--red);
-      border-radius: 10px;
-      padding: 10px 15px;
-      font-weight: bold;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 25px 20px 100px;
-    }
-
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .hero {
-      background: linear-gradient(120deg, #2767AD, #75B5E8);
-      border-radius: 22px;
-      padding: 42px 35px;
-      color: white;
-      margin-bottom: 25px;
-    }
-
-    .hero h1 {
-      font-size: clamp(29px, 5vw, 43px);
-      margin: 0 0 12px;
-    }
-
-    .hero p {
-      font-size: 17px;
-      line-height: 1.6;
-      max-width: 650px;
-    }
-
-    .hero .primary-button {
-      background: white;
-      color: var(--blue);
-      margin-top: 10px;
-    }
-
-    h2 { margin-top: 0; }
-    h3 { margin-top: 0; }
-
-    .section-heading {
-      margin: 30px 0 15px;
-      font-size: 22px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 15px;
-    }
-
-    .feature-card, .panel, .product-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .feature-card {
-      cursor: pointer;
-      transition: transform .15s;
-    }
-
-    .feature-card:hover { transform: translateY(-3px); }
-
-    .feature-icon {
-      font-size: 30px;
-      margin-bottom: 12px;
-    }
-
-    .feature-card p, .muted {
-      color: var(--gray);
-      line-height: 1.5;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 10px;
-      margin: 18px 0;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #CCD7E3;
-      border-radius: 10px;
-      background: white;
-      color: var(--dark);
-    }
-
-    textarea { min-height: 100px; resize: vertical; }
-
-    label {
-      display: block;
-      font-weight: bold;
-      margin: 14px 0 7px;
-    }
-
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 15px;
-    }
-
-    .product-card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .product-card img {
-      width: 100%;
-      height: 150px;
-      object-fit: contain;
-      background: #F8FAFC;
-      border-radius: 10px;
-    }
-
-    .product-card h3 { margin: 5px 0; }
-
-    .status {
-      display: inline-block;
-      width: fit-content;
-      padding: 6px 10px;
-      border-radius: 20px;
-      background: #EDF0F4;
-      color: #536171;
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .status.good { background: #E5F5EC; color: var(--green); }
-    .status.bad { background: #FCEAEA; color: var(--red); }
-    .status.warning { background: #FFF3D9; color: var(--amber); }
-
-    .product-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: auto;
-    }
-
-    .product-actions button { flex: 1; }
-
-    .message {
-      padding: 12px;
-      border-radius: 10px;
-      margin: 12px 0;
-      background: var(--ice);
-      color: var(--blue);
-      display: none;
-      line-height: 1.5;
-    }
-
-    .message.show { display: block; }
-
-    .camera-box {
-      background: #172333;
-      border-radius: 15px;
-      overflow: hidden;
-      margin: 15px 0;
-    }
-
-    video {
-      display: block;
-      width: 100%;
-      max-height: 380px;
-      object-fit: cover;
-    }
-
-    .account-status {
-      padding: 13px;
-      border-radius: 10px;
-      background: var(--ice);
-      margin-bottom: 15px;
-      line-height: 1.5;
-    }
-
-    .form-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .divider {
-      border: 0;
-      border-top: 1px solid var(--border);
-      margin: 25px 0;
-    }
-
-    .info-box {
-      padding: 15px;
-      background: #FFF8E9;
-      border: 1px solid #F0DCA9;
-      border-radius: 12px;
-      color: #70551E;
-      line-height: 1.5;
-      margin: 15px 0;
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(15, 30, 45, .65);
-      padding: 20px;
-      overflow-y: auto;
-    }
-
-    .modal.open {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-content {
-      width: 100%;
-      max-width: 600px;
-      background: white;
-      border-radius: 18px;
-      padding: 25px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .close-button {
-      border: 0;
-      background: #EDF2F7;
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      font-size: 20px;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: white;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: center;
-      gap: 5px;
-      padding: 9px 5px;
-      z-index: 30;
-    }
-
-    .nav-button {
-      border: 0;
-      background: transparent;
-      color: var(--gray);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .nav-button span { font-size: 19px; }
-    .nav-button.active {
-      background: var(--ice);
-      color: var(--blue);
-      font-weight: bold;
-    }
-
-    .empty {
-      padding: 25px;
-      text-align: center;
-      color: var(--gray);
-      background: white;
-      border: 1px dashed #C9D5E2;
-      border-radius: 14px;
-      line-height: 1.6;
-    }
-
-    .small { font-size: 13px; }
-
-    @media (max-width: 600px) {
-      header { padding: 12px 15px; }
-      .brand { font-size: 21px; }
-      main { padding: 18px 14px 105px; }
-      .hero { padding: 28px 22px; }
-      .search-row { flex-direction: column; }
-      .bottom-nav { justify-content: space-around; }
-      .nav-button { padding: 6px 5px; font-size: 10px; }
-    }
-  </style>
+<style>
+:root{
+  --blue:#2767AD;
+  --light:#75B5E8;
+  --ice:#EAF3FC;
+  --dark:#26384C;
+  --muted:#748398;
+  --white:#fff;
+  --border:#E1E9F1;
+  --bg:#F7FAFE;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:white;
+  border-bottom:1px solid var(--border);
+  padding:15px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  color:var(--blue);
+  font-size:26px;
+  font-weight:800;
+  cursor:pointer;
+}
+button{
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  background:var(--blue);
+  color:white;
+  font-weight:600;
+}
+button:disabled{opacity:.5;cursor:wait}
+.secondary{
+  background:var(--ice);
+  color:var(--blue);
+}
+.danger{
+  background:#FCEAEA;
+  color:#A52D2D;
+}
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:24px 18px 110px;
+}
+.page{display:none}
+.page.active{display:block}
+.hero{
+  background:linear-gradient(120deg,#2767AD,#75B5E8);
+  color:white;
+  padding:36px 28px;
+  border-radius:22px;
+  margin-bottom:25px;
+}
+.hero h1{
+  font-size:clamp(28px,5vw,43px);
+  margin:0 0 15px;
+}
+.hero button{
+  background:white;
+  color:var(--blue);
+}
+p{line-height:1.6}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+}
+.card,.panel{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 5px 20px rgba(38,56,76,.06);
+}
+.feature{cursor:pointer}
+.feature:hover{border-color:var(--blue)}
+.emoji{font-size:30px}
+.muted{color:var(--muted)}
+h2,h3{margin-top:0}
+input,textarea{
+  width:100%;
+  border:1px solid #CCD7E3;
+  border-radius:10px;
+  padding:13px;
+  background:white;
+  color:var(--dark);
+}
+label{
+  display:block;
+  margin:15px 0 7px;
+  font-weight:bold;
+}
+.search-row,.actions{
+  display:flex;
+  gap:10px;
+  margin:15px 0;
+  flex-wrap:wrap;
+}
+.search-row input{flex:1;min-width:160px}
+.product img{
+  width:100%;
+  height:155px;
+  object-fit:contain;
+  border-radius:10px;
+  background:#F8FAFC;
+}
+.status{
+  display:inline-block;
+  background:#EDF0F4;
+  color:#536171;
+  border-radius:20px;
+  padding:7px 12px;
+  font-size:12px;
+  font-weight:bold;
+}
+.message{
+  display:none;
+  padding:14px;
+  background:var(--ice);
+  color:var(--blue);
+  border-radius:10px;
+  margin:14px 0;
+  overflow-wrap:anywhere;
+}
+.message.show{display:block}
+.message.error{
+  background:#FCEAEA;
+  color:#A52D2D;
+}
+.warning{
+  background:#FFF8E9;
+  border:1px solid #EAD9AA;
+  border-radius:12px;
+  padding:15px;
+  margin:15px 0;
+  color:#765719;
+  line-height:1.6;
+}
+.empty{
+  background:white;
+  border:1px dashed var(--border);
+  border-radius:14px;
+  padding:25px;
+  color:var(--muted);
+  text-align:center;
+}
+nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  padding:10px;
+  background:white;
+  border-top:1px solid var(--border);
+  z-index:30;
+}
+nav button{
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  padding:8px 14px;
+}
+nav button span{
+  display:block;
+  font-size:21px;
+  margin-bottom:3px;
+}
+nav button.active{
+  background:var(--ice);
+  color:var(--blue);
+}
+video{
+  width:100%;
+  max-height:350px;
+  background:#172333;
+  border-radius:14px;
+  margin-top:15px;
+}
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,30,45,.65);
+  padding:18px;
+  z-index:50;
+  align-items:center;
+  justify-content:center;
+}
+.modal.open{display:flex}
+.modal-content{
+  width:100%;
+  max-width:620px;
+  max-height:90vh;
+  overflow:auto;
+  background:white;
+  border-radius:18px;
+  padding:22px;
+}
+.modal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.small{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  header{padding:12px 15px}
+  .brand{font-size:22px}
+  main{padding:18px 14px 100px}
+  nav{justify-content:space-around;gap:0}
+  nav button{font-size:10px;padding:8px}
+  .hero{padding:28px 20px}
+}
+</style>
 </head>
 
 <body>
 
 <header>
-  <div class="brand" onclick="navigate('inicio')">
-    <div class="brand-icon">✓</div>
-    CeliCheck
-  </div>
-  <button class="header-button" onclick="navigate('perfil')">Mi espacio</button>
+  <div class="brand" onclick="navigate('inicio')">✓ CeliCheck</div>
+  <button onclick="navigate('perfil')">Mi espacio</button>
 </header>
 
 <main>
 
-  <!-- INICIO -->
-  <section id="inicio" class="page active">
-    <div class="hero">
-      <h1>Vivir sin gluten, con más tranquilidad.</h1>
-      <p>Tu compañero integral para descubrir productos, organizar tu alimentación, encontrar restaurantes y compartir experiencias.</p>
-      <button class="primary-button" onclick="navigate('comprar')">Buscar un producto</button>
+<section id="inicio" class="page active">
+  <div class="hero">
+    <h1>Vivir sin gluten, con más tranquilidad.</h1>
+    <p>Tu compañero integral en una vida sin gluten.</p>
+    <button onclick="navigate('comprar')">Buscar un producto</button>
+  </div>
+
+  <h2>¿Qué necesitas hoy?</h2>
+
+  <div class="grid">
+    <div class="card feature" onclick="navigate('comprar')">
+      <div class="emoji">🔎</div>
+      <h3>Buscar productos</h3>
+      <p class="muted">Consulta productos, marcas e ingredientes.</p>
     </div>
 
-    <h2 class="section-heading">¿Qué necesitas hoy?</h2>
-    <div class="grid">
-      <div class="feature-card" onclick="navigate('comprar')">
-        <div class="feature-icon">🔎</div>
-        <h3>Buscar productos</h3>
-        <p>Consulta información de productos alimentarios.</p>
-      </div>
-      <div class="feature-card" onclick="navigate('escaner')">
-        <div class="feature-icon">📷</div>
-        <h3>Escanear código</h3>
-        <p>Identifica productos mediante su código de barras.</p>
-      </div>
-      <div class="feature-card" onclick="navigate('favoritos')">
-        <div class="feature-icon">❤️</div>
-        <h3>Mis favoritos</h3>
-        <p>Guarda los productos que quieres consultar después.</p>
-      </div>
-      <div class="feature-card" onclick="navigate('restaurantes')">
-        <div class="feature-icon">🍽️</div>
-        <h3>Restaurantes</h3>
-        <p>Información y recomendaciones para comer fuera.</p>
-      </div>
-      <div class="feature-card" onclick="navigate('aprender')">
-        <div class="feature-icon">📚</div>
-        <h3>Aprender</h3>
-        <p>Guías y consejos para una vida sin gluten.</p>
-      </div>
-      <div class="feature-card" onclick="navigate('comunidad')">
-        <div class="feature-icon">💬</div>
-        <h3>Comunidad</h3>
-        <p>Un espacio para compartir experiencias.</p>
-      </div>
+    <div class="card feature" onclick="navigate('escaner')">
+      <div class="emoji">📷</div>
+      <h3>Escanear código</h3>
+      <p class="muted">Identifica productos por su código de barras.</p>
     </div>
-  </section>
 
-  <!-- BUSCADOR -->
-  <section id="comprar" class="page">
-    <h2>Buscar productos</h2>
-    <p class="muted">Busca por nombre, marca o descripción.</p>
+    <div class="card feature" onclick="navigate('favoritos')">
+      <div class="emoji">❤️</div>
+      <h3>Mis favoritos</h3>
+      <p class="muted">Guarda tus productos habituales.</p>
+    </div>
 
-    <form id="searchForm" class="search-row">
-      <input id="searchInput" type="search" placeholder="Ej. galletas, chocolate, pasta..." required>
-      <button class="primary-button" type="submit">Buscar</button>
+    <div class="card feature" onclick="navigate('restaurantes')">
+      <div class="emoji">🍽️</div>
+      <h3>Restaurantes</h3>
+      <p class="muted">Comer fuera de casa.</p>
+    </div>
+
+    <div class="card feature" onclick="navigate('aprender')">
+      <div class="emoji">📚</div>
+      <h3>Aprender</h3>
+      <p class="muted">Guías para una vida sin gluten.</p>
+    </div>
+
+    <div class="card feature" onclick="navigate('comunidad')">
+      <div class="emoji">💬</div>
+      <h3>Comunidad</h3>
+      <p class="muted">Un espacio para compartir experiencias.</p>
+    </div>
+  </div>
+</section>
+
+<section id="comprar" class="page">
+  <h2>Buscar productos</h2>
+  <p class="muted">Busca por nombre o marca.</p>
+
+  <form id="searchForm" class="search-row">
+    <input id="searchInput" type="search" placeholder="Ej. chocolate, pasta, galletas..." required>
+    <button type="submit">Buscar</button>
+  </form>
+
+  <div id="searchMessage" class="message"></div>
+  <div id="productResults" class="grid"></div>
+
+  <p class="small muted">
+    Datos procedentes de Open Food Facts. Pueden estar incompletos o desactualizados.
+  </p>
+</section>
+
+<section id="escaner" class="page">
+  <h2>Escáner de productos</h2>
+
+  <div class="panel">
+    <button id="cameraButton">📷 Activar cámara</button>
+    <button id="stopCameraButton" class="secondary" hidden>Detener cámara</button>
+
+    <video id="cameraPreview" playsinline muted hidden></video>
+    <div id="cameraMessage" class="message"></div>
+
+    <form id="barcodeForm" class="search-row">
+      <input id="barcodeInput" inputmode="numeric" pattern="[0-9]+" placeholder="Código de barras" required>
+      <button type="submit">Consultar</button>
     </form>
 
-    <div id="searchMessage" class="message"></div>
-    <div id="productResults" class="product-grid"></div>
+    <div id="barcodeResult"></div>
+  </div>
+</section>
 
-    <p class="small muted">Información de productos procedente de Open Food Facts. Los datos pueden estar incompletos o desactualizados.</p>
-  </section>
+<section id="favoritos" class="page">
+  <h2>Mis favoritos ❤️</h2>
+  <p class="muted">Guarda tus productos y consúltalos cuando quieras.</p>
+  <div id="favoritesMessage" class="message"></div>
+  <div id="favoritesList" class="grid"></div>
+</section>
 
-  <!-- ESCÁNER -->
-  <section id="escaner" class="page">
-    <h2>Escáner de productos</h2>
-    <p class="muted">Escanea el código de barras o introdúcelo manualmente.</p>
+<section id="restaurantes" class="page">
+  <h2>Restaurantes 🍽️</h2>
 
-    <div class="panel">
-      <button class="primary-button" id="cameraButton" type="button">📷 Activar cámara</button>
-      <button class="secondary-button" id="stopCameraButton" type="button" style="display:none">Detener cámara</button>
+  <div class="panel">
+    <h3>Comer fuera de casa</h3>
 
-      <div class="camera-box" id="cameraBox" style="display:none">
-        <video id="cameraPreview" playsinline></video>
-      </div>
-
-      <div id="cameraMessage" class="message"></div>
-
-      <hr class="divider">
-
-      <form id="barcodeForm" class="search-row">
-        <input id="barcodeInput" inputmode="numeric" placeholder="Código de barras" required>
-        <button class="primary-button" type="submit">Consultar</button>
-      </form>
-
-      <div id="barcodeResult"></div>
-    </div>
-  </section>
-
-  <!-- FAVORITOS -->
-  <section id="favoritos" class="page">
-    <h2>Mis favoritos ❤️</h2>
-    <p class="muted">Tus productos guardados. Si inicias sesión, estarán disponibles en tus dispositivos.</p>
-    <div id="favoritesList" class="product-grid"></div>
-  </section>
-
-  <!-- RESTAURANTES -->
-  <section id="restaurantes" class="page">
-    <h2>Restaurantes 🍽️</h2>
-    <div class="panel">
-      <h3>Come fuera con más información</h3>
-      <p>Este espacio está pensado para descubrir restaurantes, consultar sus protocolos sin gluten y compartir experiencias.</p>
-      <div class="info-box">
-        <strong>Importante:</strong> que un restaurante ofrezca platos sin gluten no garantiza que evite la contaminación cruzada. Pregunta siempre por sus procedimientos.
-      </div>
-      <p class="muted">El directorio de restaurantes estará disponible en una próxima actualización.</p>
-    </div>
-  </section>
-
-  <!-- APRENDER -->
-  <section id="aprender" class="page">
-    <h2>Aprender 📚</h2>
-    <div class="grid">
-      <article class="feature-card">
-        <div class="feature-icon">🌾</div>
-        <h3>¿Qué es el gluten?</h3>
-        <p>El gluten es un conjunto de proteínas presente en cereales como el trigo, la cebada y el centeno.</p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon">⚠️</div>
-        <h3>Contaminación cruzada</h3>
-        <p>Puede producirse cuando un alimento sin gluten entra en contacto con gluten durante su preparación o manipulación.</p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon">🛒</div>
-        <h3>Leer etiquetas</h3>
-        <p>Revisa ingredientes, alérgenos y advertencias. Ante la duda, consulta fuentes fiables.</p>
-      </article>
-    </div>
-    <div class="info-box">
-      Esta sección ofrece información general y no sustituye las recomendaciones de profesionales sanitarios ni las indicaciones de las asociaciones de celiaquía.
-    </div>
-  </section>
-
-  <!-- COMUNIDAD -->
-  <section id="comunidad" class="page">
-    <h2>Comunidad 💬</h2>
-    <div class="panel">
-      <h3>Un espacio para compartir</h3>
-      <p>Queremos que CeliCheck sea también un lugar de encuentro para personas celíacas, familiares y personas interesadas en el mundo sin gluten.</p>
-      <div class="info-box">
-        La comunidad estará abierta a lectura. Para publicar y comentar será necesario tener una cuenta gratuita.
-      </div>
-      <p class="muted">Las publicaciones y comentarios se habilitarán en una próxima actualización.</p>
-    </div>
-  </section>
-
-  <!-- PERFIL -->
-  <section id="perfil" class="page">
-    <h2>Mi espacio 👤</h2>
-
-    <div id="accountStatus" class="account-status">
-      Estás utilizando CeliCheck sin iniciar sesión. Puedes seguir consultando productos y guardando favoritos en este dispositivo.
+    <div class="warning">
+      Un restaurante con opciones sin gluten no garantiza la ausencia de contaminación cruzada.
+      Consulta siempre sus protocolos de preparación.
     </div>
 
-    <div id="authForms" class="panel">
-      <h3>Crear una cuenta o iniciar sesión</h3>
-      <p class="muted">Tu cuenta es gratuita. No necesitas registrarte para consultar productos.</p>
+    <p class="muted">Directorio de restaurantes en desarrollo.</p>
+  </div>
+</section>
 
-      <label for="authEmail">Correo electrónico</label>
-      <input id="authEmail" type="email" placeholder="tu@email.com" autocomplete="email">
+<section id="aprender" class="page">
+  <h2>Aprender 📚</h2>
 
-      <label for="authPassword">Contraseña</label>
-      <input id="authPassword" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+  <div class="grid">
+    <article class="card">
+      <h3>🌾 ¿Qué es el gluten?</h3>
+      <p>Es un conjunto de proteínas presente en cereales como el trigo, la cebada y el centeno.</p>
+    </article>
 
-      <div class="form-buttons">
-        <button class="primary-button" id="registerButton" type="button">Crear cuenta</button>
-        <button class="secondary-button" id="loginButton" type="button">Iniciar sesión</button>
-      </div>
+    <article class="card">
+      <h3>⚠️ Contaminación cruzada</h3>
+      <p>Puede producirse cuando un alimento sin gluten entra en contacto con gluten durante su preparación o manipulación.</p>
+    </article>
 
-      <div id="authMessage" class="message"></div>
+    <article class="card">
+      <h3>🛒 Leer etiquetas</h3>
+      <p>Comprueba los ingredientes, alérgenos, advertencias y la información actual del fabricante.</p>
+    </article>
+  </div>
+
+  <div class="warning">
+    CeliCheck ofrece información general y no sustituye el asesoramiento sanitario.
+  </div>
+</section>
+
+<section id="comunidad" class="page">
+  <h2>Comunidad 💬</h2>
+
+  <div class="panel">
+    <h3>Compartir experiencias</h3>
+    <p>Un futuro espacio de encuentro para personas celíacas y sus familias.</p>
+    <p class="muted">Publicaciones y comentarios en desarrollo.</p>
+  </div>
+</section>
+
+<section id="perfil" class="page">
+  <h2>Mi espacio 👤</h2>
+
+  <div id="accountStatus" class="panel">
+    Comprobando conexión...
+  </div>
+
+  <div id="authForms" class="panel" style="margin-top:15px">
+    <h3>Tu cuenta gratuita</h3>
+    <p class="muted">No necesitas registrarte para consultar productos.</p>
+
+    <label for="authEmail">Correo electrónico</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="tu@email.com">
+
+    <label for="authPassword">Contraseña</label>
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+
+    <div class="actions">
+      <button id="registerButton">Crear cuenta</button>
+      <button id="loginButton" class="secondary">Iniciar sesión</button>
     </div>
+  </div>
 
-    <div id="loggedPanel" class="panel" style="display:none">
-      <h3>Tu cuenta</h3>
-      <p id="loggedEmail" class="muted"></p>
+  <div id="loggedPanel" class="panel" style="margin-top:15px" hidden>
+    <h3>Mi cuenta</h3>
+    <p id="loggedEmail"></p>
 
-      <label for="displayName">Nombre visible</label>
-      <input id="displayName" placeholder="Cómo quieres que te llamemos">
+    <label for="displayName">Nombre visible</label>
+    <input id="displayName" placeholder="Tu nombre">
 
-      <div class="form-buttons">
-        <button class="primary-button" id="saveProfileButton" type="button">Guardar perfil</button>
-        <button class="danger-button" id="logoutButton" type="button">Cerrar sesión</button>
-      </div>
-
-      <div id="profileMessage" class="message"></div>
+    <div class="actions">
+      <button id="saveProfileButton">Guardar perfil</button>
+      <button id="logoutButton" class="danger">Cerrar sesión</button>
     </div>
+  </div>
 
-    <div class="info-box">
-      Tus datos personales y favoritos se gestionan mediante Supabase. No compartas tu contraseña con nadie.
-    </div>
-  </section>
+  <div id="authMessage" class="message"></div>
+</section>
 
 </main>
 
-<!-- NAVEGACIÓN -->
-<nav class="bottom-nav">
-  <button class="nav-button active" data-page="inicio"><span>🏠</span>Inicio</button>
-  <button class="nav-button" data-page="comprar"><span>🔎</span>Buscar</button>
-  <button class="nav-button" data-page="escaner"><span>📷</span>Escáner</button>
-  <button class="nav-button" data-page="favoritos"><span>❤️</span>Favoritos</button>
-  <button class="nav-button" data-page="perfil"><span>👤</span>Perfil</button>
+<nav>
+  <button class="active" data-page="inicio"><span>🏠</span>Inicio</button>
+  <button data-page="comprar"><span>🔎</span>Buscar</button>
+  <button data-page="escaner"><span>📷</span>Escáner</button>
+  <button data-page="favoritos"><span>❤️</span>Favoritos</button>
+  <button data-page="perfil"><span>👤</span>Perfil</button>
 </nav>
 
-<!-- MODAL PRODUCTO -->
 <div id="productModal" class="modal">
   <div class="modal-content">
-    <div class="modal-top">
+    <div class="modal-header">
       <h2>Información del producto</h2>
-      <button class="close-button" id="closeModal">×</button>
+      <button id="closeModal" class="secondary">✕</button>
     </div>
     <div id="modalBody"></div>
   </div>
 </div>
 
 <script>
-/* =====================================================
-   1. CONFIGURACIÓN DE SUPABASE
-   Introduce aquí los datos de tu proyecto.
-   Utiliza la clave publishable, nunca la secret.
-===================================================== */
 
-const SUPABASE_URL = https://nljcighxvrwdjetncgsg.supabase.co/rest/v1/;
-const SUPABASE_PUBLISHABLE_KEY = sb_publishable_LpdVJw_WDlzeEidmWtdJOw_MrHbCh9m;
+/* CONEXIÓN SUPABASE */
 
-let supabaseClient = null;
+const SUPABASE_URL = "https://nljcighxvrwdjetncgsg.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_LpdVJw_WDlzeEidmWtdJOw_MrHbCh9m";
 
-if (
-  window.supabase &&
-  SUPABASE_URL.startsWith("https://") &&
-  SUPABASE_PUBLISHABLE_KEY !== "sb_publishable_LpdVJw_WDlzeEidmWtdJOw_MrHbCh9m"
-) {
-  supabaseClient = window.supabase.createClient(
+let db = null;
+
+try {
+  db = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY
   );
+} catch(error) {
+  console.error("Error de conexión:",error);
 }
 
-/* =====================================================
-   2. VARIABLES Y UTILIDADES
-===================================================== */
+/* CONFIGURACIÓN GENERAL */
 
-const API_BASE = "https://world.openfoodfacts.org";
-
+const API = "https://world.openfoodfacts.org";
 const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 
 const state = {
-  favorites: loadFavorites(),
-  products: new Map(),
-  user: null,
-  cameraStream: null,
-  detector: null,
-  cameraTimer: null
+  user:null,
+  favorites:[],
+  products:new Map(),
+  stream:null,
+  timer:null,
+  cameraBusy:false,
+  cameraGeneration:0,
+  authGeneration:0
 };
 
-function loadFavorites() {
-  try {
-    return JSON.parse(localStorage.getItem("celicheck_favorites") || "[]");
-  } catch {
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
+}
+
+function safeImage(value){
+  try{
+    const url=new URL(value);
+    return url.protocol==="https:" ? url.href : "";
+  }catch{
+    return "";
+  }
+}
+
+function message(id,text,error=false){
+  const element=document.getElementById(id);
+  element.textContent=text;
+  element.className="message show"+(error?" error":"");
+}
+
+function clearMessage(id){
+  document.getElementById(id).className="message";
+}
+
+function errorText(error){
+  const text=error?.message || String(error);
+  if(text.includes("Invalid login credentials"))
+    return "Correo o contraseña incorrectos.";
+  if(text.includes("Email not confirmed"))
+    return "Debes confirmar primero tu correo electrónico.";
+  if(text.includes("already registered"))
+    return "Este correo ya está registrado.";
+  if(text.includes("rate limit"))
+    return "Demasiados intentos. Espera unos minutos.";
+  return text;
+}
+
+/* NAVEGACIÓN */
+
+function navigate(page){
+  if(page!=="escaner") stopCamera();
+
+  $$(".page").forEach(element=>{
+    element.classList.remove("active");
+  });
+
+  $$("nav button").forEach(element=>{
+    element.classList.toggle("active",element.dataset.page===page);
+  });
+
+  document.getElementById(page).classList.add("active");
+
+  if(page==="favoritos") renderFavorites();
+
+  window.scrollTo(0,0);
+}
+
+$$("nav button").forEach(button=>{
+  button.onclick=()=>navigate(button.dataset.page);
+});
+
+/* FAVORITOS LOCALES */
+
+function localKey(){
+  return state.user
+    ? "celicheck_favorites_"+state.user.id
+    : "celicheck_favorites";
+}
+
+function readLocalFavorites(){
+  try{
+    const data=JSON.parse(localStorage.getItem(localKey()) || "[]");
+    return Array.isArray(data)?data:[];
+  }catch{
     return [];
   }
 }
 
-function saveLocalFavorites() {
-  localStorage.setItem(
-    "celicheck_favorites",
-    JSON.stringify(state.favorites)
-  );
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
-
-function showMessage(element, message, error = false) {
-  element.textContent = message;
-  element.classList.add("show");
-  element.style.background = error ? "#FCEAEA" : "#EAF3FC";
-  element.style.color = error ? "#C74343" : "#2767AD";
-}
-
-function hideMessage(element) {
-  element.textContent = "";
-  element.classList.remove("show");
-}
-
-function getCeliCheckStatus(product) {
-  // No se declara un producto apto solo por los datos de Open Food Facts.
-  return "SIN INFORMACIÓN";
-}
-
-function isFavorite(code) {
-  return state.favorites.some(item => item.code === String(code));
-}
-
-/* =====================================================
-   3. NAVEGACIÓN
-===================================================== */
-
-function navigate(page) {
-  $$(".page").forEach(section => section.classList.remove("active"));
-  $$(".nav-button").forEach(button => button.classList.remove("active"));
-
-  const destination = document.getElementById(page);
-  if (destination) destination.classList.add("active");
-
-  const navButton = document.querySelector(
-    `.nav-button[data-page="${page}"]`
-  );
-
-  if (navButton) navButton.classList.add("active");
-
-  if (page === "favoritos") renderFavorites();
-  if (page === "perfil") updateAccountUI();
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-$$(".nav-button").forEach(button => {
-  button.addEventListener("click", () => navigate(button.dataset.page));
-});
-
-/* =====================================================
-   4. OPEN FOOD FACTS
-===================================================== */
-
-async function searchProducts(query) {
-  const message = $("#searchMessage");
-  const results = $("#productResults");
-
-  results.innerHTML = "";
-  showMessage(message, "Buscando productos...");
-
-  try {
-    const url = new URL(API_BASE + "/cgi/search.pl");
-    url.searchParams.set("search_terms", query);
-    url.searchParams.set("search_simple", "1");
-    url.searchParams.set("action", "process");
-    url.searchParams.set("json", "1");
-    url.searchParams.set("page_size", "24");
-    url.searchParams.set(
-      "fields",
-      "code,product_name,brands,image_front_url,image_url,ingredients_text,allergens,labels,countries,quantity"
-    );
-
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("No se pudo consultar la base de datos.");
-
-    const data = await response.json();
-    const products = data.products || [];
-
-    hideMessage(message);
-
-    if (!products.length) {
-      results.innerHTML = '<div class="empty">No hemos encontrado productos. Prueba con otra búsqueda.</div>';
-      return;
-    }
-
-    products.forEach(product => {
-      if (product.code) state.products.set(String(product.code), product);
-    });
-
-    results.innerHTML = products.map(renderProductCard).join("");
-    attachProductActions(results);
-
-  } catch (error) {
-    showMessage(message, error.message || "Ha ocurrido un error.", true);
+function saveLocalFavorites(){
+  try{
+    localStorage.setItem(localKey(),JSON.stringify(state.favorites));
+  }catch(error){
+    console.error(error);
   }
 }
 
-async function lookupBarcode(code) {
-  const result = $("#barcodeResult");
-  result.innerHTML = '<div class="empty">Consultando producto...</div>';
-
-  try {
-    const response = await fetch(
-      `${API_BASE}/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,brands,image_front_url,image_url,ingredients_text,allergens,labels,countries,quantity`
-    );
-
-    if (!response.ok) throw new Error("No se pudo consultar el producto.");
-
-    const data = await response.json();
-
-    if (data.status !== 1 || !data.product) {
-      result.innerHTML = '<div class="empty">No hemos encontrado ese código de barras.</div>';
-      return;
-    }
-
-    const product = data.product;
-    state.products.set(String(code), product);
-
-    result.innerHTML = renderProductCard(product);
-    attachProductActions(result);
-
-  } catch (error) {
-    result.innerHTML = `<div class="empty">${escapeHTML(error.message)}</div>`;
-  }
+function isFavorite(code){
+  return state.favorites.some(item=>String(item.code)===String(code));
 }
 
-function renderProductCard(product) {
-  const code = String(product.code || "");
-  const name = product.product_name || "Producto sin nombre";
-  const brand = product.brands || "Marca desconocida";
-  const image = product.image_front_url || product.image_url || "";
-  const favorite = isFavorite(code);
+/* PRODUCTOS */
+
+const fields=[
+  "code",
+  "product_name",
+  "brands",
+  "image_front_url",
+  "image_url",
+  "ingredients_text",
+  "allergens",
+  "labels",
+  "countries",
+  "quantity",
+  "last_modified_t"
+].join(",");
+
+function productCard(product){
+  const code=String(product.code || "");
+  const name=product.product_name || "Producto sin nombre";
+  const image=safeImage(product.image_front_url || product.image_url);
 
   return `
-    <article class="product-card">
-      ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" loading="lazy">` : ""}
+    <article class="card product">
+      ${image?`<img src="${escapeHTML(image)}" alt="" loading="lazy">`:""}
       <h3>${escapeHTML(name)}</h3>
-      <p class="muted">${escapeHTML(brand)}</p>
+      <p class="muted">${escapeHTML(product.brands || "")}</p>
       <span class="status">SIN INFORMACIÓN</span>
-      <p class="small muted">Código: ${escapeHTML(code || "No disponible")}</p>
-      <div class="product-actions">
-        <button class="secondary-button" data-action="details" data-code="${escapeHTML(code)}">Ver detalles</button>
-        <button class="secondary-button" data-action="favorite" data-code="${escapeHTML(code)}">${favorite ? "❤️" : "♡"}</button>
+      <p class="small muted">Código: ${escapeHTML(code)}</p>
+      <div class="actions">
+        <button class="secondary" data-details="${escapeHTML(code)}">Ver detalles</button>
+        <button class="secondary" data-favorite="${escapeHTML(code)}">
+          ${isFavorite(code)?"❤️":"♡"}
+        </button>
       </div>
     </article>
   `;
 }
 
-function attachProductActions(container) {
-  container.querySelectorAll("[data-action='details']").forEach(button => {
-    button.addEventListener("click", () => showProduct(button.dataset.code));
+function attachProductActions(container){
+  container.querySelectorAll("[data-details]").forEach(button=>{
+    button.onclick=()=>showProduct(button.dataset.details);
   });
 
-  container.querySelectorAll("[data-action='favorite']").forEach(button => {
-    button.addEventListener("click", async () => {
-      await toggleFavorite(button.dataset.code);
-      button.textContent = isFavorite(button.dataset.code) ? "❤️" : "♡";
-    });
+  container.querySelectorAll("[data-favorite]").forEach(button=>{
+    button.onclick=async()=>{
+      button.disabled=true;
+      try{
+        await toggleFavorite(button.dataset.favorite);
+      }finally{
+        button.disabled=false;
+      }
+    };
   });
 }
 
-/* =====================================================
-   5. DETALLE DE PRODUCTO
-===================================================== */
+function refreshHearts(){
+  $$("[data-favorite]").forEach(button=>{
+    button.textContent=isFavorite(button.dataset.favorite)?"❤️":"♡";
+  });
+}
 
-function showProduct(code) {
-  const product = state.products.get(String(code));
-  if (!product) return;
+async function searchProducts(query){
+  message("searchMessage","Buscando productos...");
+  $("#productResults").innerHTML="";
 
-  const name = product.product_name || "Producto sin nombre";
-  const image = product.image_front_url || product.image_url || "";
+  try{
+    const url=new URL(API+"/cgi/search.pl");
 
-  $("#modalBody").innerHTML = `
-    ${image ? `<img src="${escapeHTML(image)}" alt="" style="width:100%;max-height:200px;object-fit:contain">` : ""}
-    <h2>${escapeHTML(name)}</h2>
+    url.searchParams.set("search_terms",query);
+    url.searchParams.set("search_simple","1");
+    url.searchParams.set("action","process");
+    url.searchParams.set("json","1");
+    url.searchParams.set("page_size","24");
+    url.searchParams.set("fields",fields);
+
+    const response=await fetch(url);
+
+    if(!response.ok) throw new Error("No se pudo consultar la base de datos.");
+
+    const data=await response.json();
+
+    const products=(data.products || []).filter(product=>product.code);
+
+    clearMessage("searchMessage");
+
+    if(!products.length){
+      $("#productResults").innerHTML='<div class="empty">No se han encontrado productos.</div>';
+      return;
+    }
+
+    products.forEach(product=>{
+      state.products.set(String(product.code),product);
+    });
+
+    $("#productResults").innerHTML=products.map(productCard).join("");
+
+    attachProductActions($("#productResults"));
+
+  }catch(error){
+    message("searchMessage",errorText(error),true);
+  }
+}
+
+async function lookupBarcode(code,openDetails=false){
+  code=String(code).trim();
+
+  if(!/^\d{8,14}$/.test(code)){
+    message("cameraMessage","Introduce un código de barras válido.",true);
+    return;
+  }
+
+  $("#barcodeResult").innerHTML='<div class="empty">Consultando producto...</div>';
+
+  try{
+    const response=await fetch(
+      API+"/api/v2/product/"+encodeURIComponent(code)+".json?fields="+fields
+    );
+
+    if(response.status===404){
+      $("#barcodeResult").innerHTML='<div class="empty">Producto no encontrado.</div>';
+      return;
+    }
+
+    if(!response.ok) throw new Error("Error consultando el producto.");
+
+    const data=await response.json();
+
+    if(data.status!==1 || !data.product){
+      $("#barcodeResult").innerHTML='<div class="empty">Producto no encontrado.</div>';
+      return;
+    }
+
+    const product={...data.product,code};
+
+    state.products.set(code,product);
+
+    $("#barcodeResult").innerHTML=productCard(product);
+
+    attachProductActions($("#barcodeResult"));
+
+    if(openDetails) showProduct(code);
+
+  }catch(error){
+    $("#barcodeResult").innerHTML=
+      '<div class="empty">'+escapeHTML(errorText(error))+'</div>';
+  }
+}
+
+$("#searchForm").onsubmit=event=>{
+  event.preventDefault();
+  const query=$("#searchInput").value.trim();
+  if(query) searchProducts(query);
+};
+
+$("#barcodeForm").onsubmit=event=>{
+  event.preventDefault();
+  lookupBarcode($("#barcodeInput").value);
+};
+
+/* FICHA DEL PRODUCTO */
+
+function showProduct(code){
+  const product=state.products.get(String(code));
+
+  if(!product) return;
+
+  const image=safeImage(product.image_front_url || product.image_url);
+
+  let date="No disponible";
+
+  if(product.last_modified_t){
+    date=new Date(product.last_modified_t*1000).toLocaleDateString("es-ES");
+  }
+
+  $("#modalBody").innerHTML=`
+    ${image?`<img src="${escapeHTML(image)}" alt="" style="width:100%;max-height:200px;object-fit:contain">`:""}
+
+    <h2>${escapeHTML(product.product_name || "Producto sin nombre")}</h2>
+
     <span class="status">SIN INFORMACIÓN</span>
 
-    <div class="info-box">
-      <strong>Atención:</strong> CeliCheck todavía no ha verificado la seguridad de este producto.
+    <div class="warning">
+      <strong>Producto no verificado por CeliCheck.</strong>
       No podemos confirmar que sea apto para personas celíacas.
+      Comprueba el envase y consulta al fabricante ante cualquier duda.
     </div>
 
     <p><strong>Marca:</strong> ${escapeHTML(product.brands || "No disponible")}</p>
     <p><strong>Cantidad:</strong> ${escapeHTML(product.quantity || "No disponible")}</p>
     <p><strong>Países:</strong> ${escapeHTML(product.countries || "No disponible")}</p>
-    <p><strong>Ingredientes:</strong><br>${escapeHTML(product.ingredients_text || "No disponibles")}</p>
+    <p><strong>Ingredientes:</strong> ${escapeHTML(product.ingredients_text || "No disponibles")}</p>
     <p><strong>Alérgenos:</strong> ${escapeHTML(product.allergens || "No disponibles")}</p>
     <p><strong>Etiquetas:</strong> ${escapeHTML(product.labels || "No disponibles")}</p>
+    <p><strong>Última modificación de la fuente:</strong> ${escapeHTML(date)}</p>
 
-    <p class="small muted">Fuente de información: Open Food Facts. Los datos pueden contener errores o estar incompletos.</p>
+    <p class="small muted">Fuente: Open Food Facts. Información no verificada por CeliCheck.</p>
 
-    <div class="form-buttons">
-      <button class="primary-button" id="modalFavoriteButton">
-        ${isFavorite(code) ? "Quitar de favoritos" : "Añadir a favoritos"}
+    <div class="actions">
+      <button id="modalFavorite">
+        ${isFavorite(code)?"Quitar de favoritos":"Añadir a favoritos"}
       </button>
-      <button class="secondary-button" onclick="window.open('https://world.openfoodfacts.org/product/${encodeURIComponent(code)}','_blank')">Consultar fuente</button>
+      <button id="sourceButton" class="secondary">Consultar fuente</button>
     </div>
+
+    <div id="modalMessage" class="message"></div>
   `;
 
-  $("#modalFavoriteButton").addEventListener("click", async () => {
-    await toggleFavorite(code);
-    showProduct(code);
-  });
+  $("#modalFavorite").onclick=async()=>{
+    $("#modalFavorite").disabled=true;
+    const ok=await toggleFavorite(code);
+    if(ok){
+      showProduct(code);
+    }else{
+      $("#modalFavorite").disabled=false;
+      message("modalMessage","No se pudo guardar el cambio.",true);
+    }
+  };
+
+  $("#sourceButton").onclick=()=>{
+    window.open(
+      API+"/product/"+encodeURIComponent(code),
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
 
   $("#productModal").classList.add("open");
 }
 
-$("#closeModal").addEventListener("click", () => {
+$("#closeModal").onclick=()=>{
   $("#productModal").classList.remove("open");
-});
+};
 
-$("#productModal").addEventListener("click", event => {
-  if (event.target.id === "productModal") {
+$("#productModal").onclick=event=>{
+  if(event.target.id==="productModal"){
     $("#productModal").classList.remove("open");
   }
-});
+};
 
-/* =====================================================
-   6. FAVORITOS: LOCAL Y SUPABASE
-===================================================== */
+/* FAVORITOS SUPABASE */
 
-async function toggleFavorite(code) {
-  code = String(code);
-  const existing = state.favorites.find(item => item.code === code);
+async function toggleFavorite(code){
+  code=String(code);
 
-  if (existing) {
-    state.favorites = state.favorites.filter(item => item.code !== code);
-    saveLocalFavorites();
+  if(!code) return false;
 
-    if (state.user && supabaseClient) {
-      const { error } = await supabaseClient
-        .from("favorites")
-        .delete()
-        .eq("user_id", state.user.id)
-        .eq("barcode", code);
+  const existing=isFavorite(code);
+  const user=state.user;
+  const generation=state.authGeneration;
 
-      if (error) {
-        console.error("Error eliminando favorito:", error);
+  const product=state.products.get(code) || {};
+
+  const item={
+    code,
+    name:product.product_name || "Producto sin nombre",
+    brand:product.brands || "",
+    image:safeImage(product.image_front_url || product.image_url)
+  };
+
+  try{
+    if(user && db){
+      let result;
+
+      if(existing){
+        result=await db.from("favorites")
+          .delete()
+          .eq("user_id",user.id)
+          .eq("barcode",code);
+      }else{
+        result=await db.from("favorites")
+          .upsert({
+            user_id:user.id,
+            barcode:code,
+            product_name:item.name,
+            product_data:item
+          },{
+            onConflict:"user_id,barcode",
+            ignoreDuplicates:true
+          });
       }
+
+      if(result.error) throw result.error;
     }
 
-  } else {
-    const product = state.products.get(code) || {};
-    const favorite = {
-      code,
-      name: product.product_name || "Producto sin nombre",
-      brand: product.brands || "",
-      image: product.image_front_url || product.image_url || ""
-    };
+    if(generation!==state.authGeneration) return false;
 
-    state.favorites.push(favorite);
-    saveLocalFavorites();
-
-    if (state.user && supabaseClient) {
-      const { error } = await supabaseClient
-        .from("favorites")
-        .upsert({
-          user_id: state.user.id,
-          barcode: code,
-          product_name: favorite.name,
-          product_data: favorite
-        }, {
-          onConflict: "user_id,barcode"
-        });
-
-      if (error) {
-        console.error("Error guardando favorito:", error);
-        showMessage($("#profileMessage"), "No se pudo sincronizar el favorito. Se conserva en este dispositivo.", true);
-      }
+    if(existing){
+      state.favorites=state.favorites.filter(
+        favorite=>String(favorite.code)!==code
+      );
+    }else if(!isFavorite(code)){
+      state.favorites.push(item);
     }
+
+    saveLocalFavorites();
+    renderFavorites();
+    refreshHearts();
+
+    clearMessage("favoritesMessage");
+
+    return true;
+
+  }catch(error){
+    message("favoritesMessage",errorText(error),true);
+    alert("No se pudo guardar el cambio: "+errorText(error));
+    return false;
   }
-
-  renderFavorites();
 }
 
-function renderFavorites() {
-  const container = $("#favoritesList");
+function renderFavorites(){
+  const container=$("#favoritesList");
 
-  if (!state.favorites.length) {
-    container.innerHTML = '<div class="empty">Todavía no tienes productos favoritos.<br>Busca un producto y pulsa el corazón para guardarlo.</div>';
+  if(!state.favorites.length){
+    container.innerHTML='<div class="empty">Todavía no tienes productos favoritos.</div>';
     return;
   }
 
-  container.innerHTML = state.favorites.map(item => `
-    <article class="product-card">
-      ${item.image ? `<img src="${escapeHTML(item.image)}" alt="" loading="lazy">` : ""}
+  container.innerHTML=state.favorites.map(item=>`
+    <article class="card product">
+      ${safeImage(item.image)?`<img src="${escapeHTML(safeImage(item.image))}" alt="">`:""}
       <h3>${escapeHTML(item.name)}</h3>
       <p class="muted">${escapeHTML(item.brand || "")}</p>
       <span class="status">SIN INFORMACIÓN</span>
-      <div class="product-actions">
-        <button class="secondary-button" data-remove="${escapeHTML(item.code)}">Quitar ❤️</button>
+
+      <div class="actions">
+        <button class="secondary" data-open="${escapeHTML(item.code)}">Consultar</button>
+        <button class="secondary" data-remove="${escapeHTML(item.code)}">Quitar ❤️</button>
       </div>
     </article>
   `).join("");
 
-  container.querySelectorAll("[data-remove]").forEach(button => {
-    button.addEventListener("click", async () => {
-      await toggleFavorite(button.dataset.remove);
-    });
-  });
-}
-
-async function loadCloudFavorites() {
-  if (!supabaseClient || !state.user) return;
-
-  const { data, error } = await supabaseClient
-    .from("favorites")
-    .select("barcode,product_name,product_data")
-    .eq("user_id", state.user.id);
-
-  if (error) {
-    console.error("Error cargando favoritos:", error);
-    return;
-  }
-
-  const cloudFavorites = (data || []).map(row => {
-    const details = row.product_data || {};
-
-    return {
-      code: String(row.barcode),
-      name: row.product_name || details.name || "Producto sin nombre",
-      brand: details.brand || "",
-      image: details.image || ""
+  container.querySelectorAll("[data-remove]").forEach(button=>{
+    button.onclick=async()=>{
+      button.disabled=true;
+      try{
+        await toggleFavorite(button.dataset.remove);
+      }finally{
+        button.disabled=false;
+      }
     };
   });
 
-  // Los favoritos guardados previamente en este dispositivo
-  // se incorporan a la cuenta si todavía no estaban guardados.
-  const combined = [...cloudFavorites];
+  container.querySelectorAll("[data-open]").forEach(button=>{
+    button.onclick=()=>{
+      navigate("escaner");
+      $("#barcodeInput").value=button.dataset.open;
+      lookupBarcode(button.dataset.open,true);
+    };
+  });
+}
 
-  for (const local of state.favorites) {
-    if (!combined.some(item => item.code === local.code)) {
-      combined.push(local);
-    }
-  }
+async function loadCloudFavorites(){
+  if(!db || !state.user) return;
 
-  state.favorites = combined;
-  saveLocalFavorites();
+  const userId=state.user.id;
+  const generation=state.authGeneration;
 
-  // Sincronizamos los favoritos locales con la cuenta.
-  const toUpload = combined.filter(item =>
-    !cloudFavorites.some(cloud => cloud.code === item.code)
-  );
+  try{
+    const {data,error}=await db.from("favorites")
+      .select("barcode,product_name,product_data")
+      .eq("user_id",userId);
 
-  if (toUpload.length) {
-    const rows = toUpload.map(item => ({
-      user_id: state.user.id,
-      barcode: item.code,
-      product_name: item.name,
-      product_data: item
+    if(error) throw error;
+
+    if(generation!==state.authGeneration) return;
+
+    state.favorites=(data || []).map(row=>({
+      code:String(row.barcode),
+      name:row.product_name || row.product_data?.name || "Producto sin nombre",
+      brand:row.product_data?.brand || "",
+      image:row.product_data?.image || ""
     }));
 
-    const { error: uploadError } = await supabaseClient
-      .from("favorites")
-      .upsert(rows, { onConflict: "user_id,barcode" });
+    saveLocalFavorites();
+    renderFavorites();
+    refreshHearts();
 
-    if (uploadError) {
-      console.error("Error sincronizando favoritos:", uploadError);
+    clearMessage("favoritesMessage");
+
+  }catch(error){
+    if(generation===state.authGeneration){
+      message("favoritesMessage","Error de sincronización: "+errorText(error),true);
     }
   }
-
-  renderFavorites();
 }
 
-/* =====================================================
-   7. REGISTRO E INICIO DE SESIÓN
-===================================================== */
+/* REGISTRO E INICIO DE SESIÓN */
 
-async function register() {
-  const email = $("#authEmail").value.trim();
-  const password = $("#authPassword").value;
-  const message = $("#authMessage");
-
-  hideMessage(message);
-
-  if (!supabaseClient) {
-    showMessage(message, "Falta configurar la URL y la clave pública de Supabase en el código.", true);
+async function authAction(register){
+  if(!db){
+    message("authMessage","No se ha podido cargar Supabase. Recarga la página.",true);
     return;
   }
 
-  if (!email || password.length < 6) {
-    showMessage(message, "Introduce un correo válido y una contraseña de al menos 6 caracteres.", true);
+  const email=$("#authEmail").value.trim();
+  const password=$("#authPassword").value;
+
+  if(!email || !$("#authEmail").checkValidity()){
+    message("authMessage","Introduce un correo electrónico válido.",true);
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email,
-    password
-  });
-
-  if (error) {
-    showMessage(message, error.message, true);
+  if(!password || (register && password.length<6)){
+    message("authMessage","Introduce una contraseña de al menos 6 caracteres.",true);
     return;
   }
 
-  if (data.session) {
-    showMessage(message, "¡Cuenta creada correctamente!");
-  } else {
-    showMessage(message, "Cuenta creada. Revisa tu correo para confirmar el registro.");
-  }
-}
+  $("#registerButton").disabled=true;
+  $("#loginButton").disabled=true;
 
-async function login() {
-  const email = $("#authEmail").value.trim();
-  const password = $("#authPassword").value;
-  const message = $("#authMessage");
+  message("authMessage",register?"Creando cuenta...":"Iniciando sesión...");
 
-  hideMessage(message);
+  try{
+    let result;
 
-  if (!supabaseClient) {
-    showMessage(message, "Falta configurar Supabase en el código.", true);
-    return;
-  }
+    if(register){
+      result=await db.auth.signUp({
+        email,
+        password,
+        options:{
+          emailRedirectTo:window.location.origin
+        }
+      });
+    }else{
+      result=await db.auth.signInWithPassword({
+        email,
+        password
+      });
+    }
 
-  if (!email || !password) {
-    showMessage(message, "Introduce tu correo y contraseña.", true);
-    return;
-  }
+    if(result.error) throw result.error;
 
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+    $("#authPassword").value="";
 
-  if (error) {
-    showMessage(message, error.message, true);
-    return;
-  }
+    if(register && !result.data.session){
+      message("authMessage","Revisa tu correo electrónico para confirmar tu cuenta.");
+    }else{
+      message("authMessage",register?"¡Cuenta creada!":"¡Sesión iniciada correctamente!");
+    }
 
-  showMessage(message, "Has iniciado sesión correctamente.");
-}
-
-async function logout() {
-  if (!supabaseClient) return;
-
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    showMessage($("#profileMessage"), error.message, true);
-    return;
-  }
-
-  state.user = null;
-  updateAccountUI();
-}
-
-async function saveProfile() {
-  if (!supabaseClient || !state.user) return;
-
-  const displayName = $("#displayName").value.trim();
-
-  const { error } = await supabaseClient
-    .from("profiles")
-    .update({
-      display_name: displayName,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", state.user.id);
-
-  if (error) {
-    showMessage($("#profileMessage"), error.message, true);
-    return;
-  }
-
-  showMessage($("#profileMessage"), "Perfil guardado correctamente.");
-}
-
-$("#registerButton").addEventListener("click", register);
-$("#loginButton").addEventListener("click", login);
-$("#logoutButton").addEventListener("click", logout);
-$("#saveProfileButton").addEventListener("click", saveProfile);
-
-/* =====================================================
-   8. ESTADO DE CUENTA
-===================================================== */
-
-function updateAccountUI() {
-  const authForms = $("#authForms");
-  const loggedPanel = $("#loggedPanel");
-  const accountStatus = $("#accountStatus");
-
-  if (state.user) {
-    authForms.style.display = "none";
-    loggedPanel.style.display = "block";
-
-    $("#loggedEmail").textContent = state.user.email || "";
-    accountStatus.textContent = "Has iniciado sesión. Tus favoritos se sincronizan con tu cuenta.";
-
-    loadProfile();
-  } else {
-    authForms.style.display = "block";
-    loggedPanel.style.display = "none";
-
-    accountStatus.textContent = "Estás utilizando CeliCheck sin iniciar sesión. Puedes seguir consultando productos y guardando favoritos en este dispositivo.";
+  }catch(error){
+    message("authMessage",errorText(error),true);
+  }finally{
+    $("#registerButton").disabled=false;
+    $("#loginButton").disabled=false;
   }
 }
 
-async function loadProfile() {
-  if (!supabaseClient || !state.user) return;
+$("#registerButton").onclick=()=>authAction(true);
+$("#loginButton").onclick=()=>authAction(false);
 
-  const { data, error } = await supabaseClient
-    .from("profiles")
-    .select("display_name")
-    .eq("id", state.user.id)
-    .maybeSingle();
+$("#logoutButton").onclick=async()=>{
+  if(!db) return;
 
-  if (!error && data) {
-    $("#displayName").value = data.display_name || "";
+  try{
+    const {error}=await db.auth.signOut();
+
+    if(error) throw error;
+
+    message("authMessage","Sesión cerrada correctamente.");
+
+  }catch(error){
+    message("authMessage",errorText(error),true);
+  }
+};
+
+/* PERFIL */
+
+function updateAccountUI(){
+  $("#authForms").hidden=Boolean(state.user);
+  $("#loggedPanel").hidden=!state.user;
+
+  if(state.user){
+    $("#loggedEmail").textContent=state.user.email || "";
+    $("#accountStatus").textContent="Has iniciado sesión en CeliCheck.";
+  }else{
+    $("#loggedEmail").textContent="";
+    $("#displayName").value="";
+    $("#accountStatus").textContent="Estás utilizando CeliCheck como invitado.";
   }
 }
 
-/* =====================================================
-   9. FORMULARIOS DE BÚSQUEDA
-===================================================== */
+async function loadProfile(){
+  if(!db || !state.user) return;
 
-$("#searchForm").addEventListener("submit", event => {
-  event.preventDefault();
+  const userId=state.user.id;
+  const generation=state.authGeneration;
 
-  const query = $("#searchInput").value.trim();
-  if (query) searchProducts(query);
-});
+  try{
+    const {data,error}=await db.from("profiles")
+      .select("display_name")
+      .eq("id",userId)
+      .maybeSingle();
 
-$("#barcodeForm").addEventListener("submit", event => {
-  event.preventDefault();
+    if(error) throw error;
 
-  const code = $("#barcodeInput").value.trim();
-  if (code) lookupBarcode(code);
-});
+    if(generation===state.authGeneration){
+      $("#displayName").value=data?.display_name || "";
+    }
 
-/* =====================================================
-   10. CÁMARA Y CÓDIGOS DE BARRAS
-===================================================== */
-
-function cameraMessage(message, error = false) {
-  showMessage($("#cameraMessage"), message, error);
+  }catch(error){
+    console.error("Error cargando perfil:",error);
+  }
 }
 
-async function stopCamera() {
-  if (state.cameraTimer) {
-    clearInterval(state.cameraTimer);
-    state.cameraTimer = null;
+$("#saveProfileButton").onclick=async()=>{
+  if(!db || !state.user) return;
+
+  try{
+    const {data,error}=await db.from("profiles")
+      .update({
+        display_name:$("#displayName").value.trim(),
+        updated_at:new Date().toISOString()
+      })
+      .eq("id",state.user.id)
+      .select("id")
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data) throw new Error("No se encontró el perfil de usuario.");
+
+    message("authMessage","Perfil guardado correctamente.");
+
+  }catch(error){
+    message("authMessage",errorText(error),true);
+  }
+};
+
+/* ESCÁNER */
+
+function stopCamera(){
+  state.cameraGeneration++;
+
+  if(state.timer){
+    clearInterval(state.timer);
+    state.timer=null;
   }
 
-  if (state.cameraStream) {
-    state.cameraStream.getTracks().forEach(track => track.stop());
-    state.cameraStream = null;
+  if(state.stream){
+    state.stream.getTracks().forEach(track=>track.stop());
+    state.stream=null;
   }
 
-  $("#cameraPreview").srcObject = null;
-  $("#cameraBox").style.display = "none";
-  $("#cameraButton").style.display = "inline-block";
-  $("#stopCameraButton").style.display = "none";
+  $("#cameraPreview").srcObject=null;
+  $("#cameraPreview").hidden=true;
+  $("#cameraButton").hidden=false;
+  $("#stopCameraButton").hidden=true;
+
+  state.cameraBusy=false;
 }
 
-async function startCamera() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    cameraMessage("Tu navegador no permite acceder a la cámara.", true);
+async function startCamera(){
+  if(!navigator.mediaDevices?.getUserMedia){
+    message("cameraMessage","El navegador no permite utilizar la cámara.",true);
     return;
   }
 
-  if (!("BarcodeDetector" in window)) {
-    cameraMessage("Tu navegador no admite el escáner automático. Puedes introducir el código manualmente.", true);
+  if(!("BarcodeDetector" in window)){
+    message("cameraMessage","Escáner automático no compatible con este navegador. Introduce el código manualmente.",true);
     return;
   }
 
-  try {
-    state.detector = new BarcodeDetector({
-      formats: ["ean_13", "ean_8", "upc_a", "upc_e"]
+  stopCamera();
+
+  const generation=state.cameraGeneration;
+
+  try{
+    const detector=new BarcodeDetector({
+      formats:["ean_13","ean_8","upc_a","upc_e"]
     });
 
-    state.cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "environment" },
-      audio: false
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"}},
+      audio:false
     });
 
-    $("#cameraPreview").srcObject = state.cameraStream;
-    $("#cameraBox").style.display = "block";
-    $("#cameraButton").style.display = "none";
-    $("#stopCameraButton").style.display = "inline-block";
+    if(generation!==state.cameraGeneration){
+      stream.getTracks().forEach(track=>track.stop());
+      return;
+    }
+
+    state.stream=stream;
+
+    $("#cameraPreview").srcObject=stream;
+    $("#cameraPreview").hidden=false;
+    $("#cameraButton").hidden=true;
+    $("#stopCameraButton").hidden=false;
 
     await $("#cameraPreview").play();
 
-    cameraMessage("Enfoca el código de barras del producto.");
+    if(generation!==state.cameraGeneration) return;
 
-    state.cameraTimer = setInterval(async () => {
-      try {
-        const codes = await state.detector.detect($("#cameraPreview"));
+    message("cameraMessage","Enfoca el código de barras.");
 
-        if (codes.length && codes[0].rawValue) {
-          const code = codes[0].rawValue;
-          $("#barcodeInput").value = code;
+    state.timer=setInterval(async()=>{
+      if(state.cameraBusy) return;
 
-          await stopCamera();
-          cameraMessage("Código detectado: " + code);
+      state.cameraBusy=true;
+
+      try{
+        const codes=await detector.detect($("#cameraPreview"));
+
+        if(generation!==state.cameraGeneration) return;
+
+        if(codes.length && codes[0].rawValue){
+          const code=codes[0].rawValue;
+
+          stopCamera();
+
+          $("#barcodeInput").value=code;
+
+          message("cameraMessage","Código detectado: "+code);
 
           lookupBarcode(code);
         }
-      } catch (error) {
-        console.error(error);
-      }
-    }, 600);
 
-  } catch (error) {
-    cameraMessage("No se ha podido activar la cámara. Comprueba los permisos del navegador.", true);
-    await stopCamera();
+      }catch(error){
+        console.error(error);
+      }finally{
+        state.cameraBusy=false;
+      }
+    },600);
+
+  }catch(error){
+    stopCamera();
+    message("cameraMessage","No se pudo activar la cámara. Comprueba los permisos.",true);
   }
 }
 
-$("#cameraButton").addEventListener("click", startCamera);
-$("#stopCameraButton").addEventListener("click", stopCamera);
+$("#cameraButton").onclick=startCamera;
+$("#stopCameraButton").onclick=stopCamera;
 
-/* =====================================================
-   11. INICIALIZACIÓN
-===================================================== */
+window.addEventListener("pagehide",stopCamera);
 
-async function initializeApp() {
-  renderFavorites();
+/* INICIALIZACIÓN */
 
-  if (!supabaseClient) {
+async function applySession(session){
+  const nextUser=session?.user || null;
+
+  if(state.user?.id===nextUser?.id){
+    state.user=nextUser;
     updateAccountUI();
-    console.warn("Supabase no está configurado.");
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.getSession();
+  state.authGeneration++;
+  state.user=nextUser;
 
-  if (error) {
-    console.error("Error recuperando sesión:", error);
+  state.favorites=readLocalFavorites();
+
+  updateAccountUI();
+  renderFavorites();
+  refreshHearts();
+
+  if(state.user){
+    await Promise.all([
+      loadCloudFavorites(),
+      loadProfile()
+    ]);
   }
+}
 
-  state.user = data?.session?.user || null;
+async function initialize(){
+  state.favorites=readLocalFavorites();
+
+  renderFavorites();
   updateAccountUI();
 
-  if (state.user) {
-    await loadCloudFavorites();
+  if(!db){
+    message("authMessage","No se pudo cargar la conexión con Supabase.",true);
+    return;
   }
 
-  supabaseClient.auth.onAuthStateChange(async (event, session) => {
-    state.user = session?.user || null;
+  try{
+    const {data,error}=await db.auth.getSession();
 
-    updateAccountUI();
+    if(error) throw error;
 
-    if (state.user) {
-      await loadCloudFavorites();
-    } else {
-      renderFavorites();
-    }
+    await applySession(data.session);
+
+  }catch(error){
+    message("authMessage",errorText(error),true);
+  }
+
+  db.auth.onAuthStateChange((event,session)=>{
+    setTimeout(()=>{
+      applySession(session).catch(console.error);
+    },0);
   });
 }
 
-initializeApp();
+initialize();
+
 </script>
 
 </body>
